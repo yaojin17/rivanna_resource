@@ -390,6 +390,19 @@
         color: #e6e6e6;
     }
 
+    /* The title, buttons, account picker and clock stay on screen while the
+       panels scroll under them; the fill keeps scrolled text from showing through. */
+    header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background-color: #fff;
+    }
+
+    body.dark header {
+        background-color: #222;
+    }
+
     body.dark a {
         color: #4da6ff;
     }
