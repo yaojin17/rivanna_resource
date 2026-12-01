@@ -2263,6 +2263,79 @@ def parse_running_to_table(account):
     return "\n".join(out)
 
 
+def _aligned(header, rows):
+    """Text table lines: every column right-aligned to its widest cell, the last left."""
+    widths = [max(len(str(row[i])) for row in (header, *rows)) for i in range(len(header) - 1)]
+    return [" ".join(f"{cell:>{width}}" for cell, width in zip(row, widths)) + "  " + str(row[-1])
+            for row in (header, *rows)]
+
+
+def _totals_by_account(what, by_account):
+    """'5 running jobs, 6 GPUs' plus one indented line per account of ``{account: [jobs, gpus]}``."""
+    jobs = sum(count for count, _ in by_account.values())
+    gpus = sum(gpus for _, gpus in by_account.values())
+    lines = [f"{jobs} {what} jobs, {gpus} GPUs"]
+    lines += [f"  {account}: {count} jobs, {gpus} GPUs"
+              for account, (count, gpus) in sorted(by_account.items())]
+    return lines
+
+
+def parse_mine_to_table():
+    """The monitor owner's own running and pending jobs, in every account.
+
+    Running Jobs and Waiting Queue follow the account picker; this panel follows the
+    person, so jobs charged to any account show up. The columns are theirs plus
+    ACCOUNT. Running rows are ordered by account and start, pending rows by account
+    and submission. Each part ends with totals split by account, counting every task
+    of a pending array row as the Waiting Queue does.
+    """
+    owner = _app_owner()
+    running = [job for job in squeue_jobs("RUNNING") if job["username"] == owner]
+    pending = [job for job in squeue_jobs("PENDING") if job["username"] == owner]
+    if not running and not pending:
+        return f"no running or pending job of {owner}"
+
+    out = []
+    if running:
+        inventory = parse_all_gpus()
+        records = node_records()
+        rows, by_account = [], defaultdict(lambda: [0, 0])
+        for job in sorted(running, key=lambda job: (job["account"], job["starttime"])):
+            jobid = _display_job_id(job)
+            gpus = alloc_gpu_count(job["tres-alloc"])
+            gpu_type = (_gpu_type_on_nodes(jobid, job["nodelist"], inventory, records)
+                        if gpus else "-")
+            rows.append((jobid, job["account"], job["partition"], job["timeused"],
+                         _short_limit(job["timelimit"]), gpus, gpu_type,
+                         _short_stamp(job["starttime"]), job["nodelist"]))
+            by_account[job["account"]][0] += 1
+            by_account[job["account"]][1] += gpus
+        out += ["RUNNING"] + _aligned(("JOBID", "ACCOUNT", "PARTITION", "TIME", "LIMIT", "GPUS",
+                                       "GPU_TYPE", "START_TIME", "NODELIST"), rows)
+        out += [""] + _totals_by_account("running", by_account)
+    else:
+        out.append(f"no running job of {owner}")
+
+    out.append("")
+    if pending:
+        rows, by_account = [], defaultdict(lambda: [0, 0])
+        for job in sorted(pending, key=lambda job: (job["account"], job["submittime"])):
+            count = _array_task_count(job["arraytaskid"])
+            gpus = alloc_gpu_count(job["tres-alloc"])
+            # Cut a job queued on several partitions to the column, as the Waiting Queue does.
+            rows.append((_display_job_id(job), job["account"], job["partition"][:14],
+                         _short_limit(job["timelimit"]), gpus, _short_stamp(job["submittime"]),
+                         _short_stamp(job["starttime"]), job["reason"]))
+            by_account[job["account"]][0] += count
+            by_account[job["account"]][1] += count * gpus
+        out += ["PENDING"] + _aligned(("JOBID", "ACCOUNT", "PARTITION", "LIMIT", "GPUS",
+                                       "SUBMIT_TIME", "START_TIME", "NODELIST(REASON)"), rows)
+        out += [""] + _totals_by_account("pending", by_account)
+    else:
+        out.append(f"no pending job of {owner}")
+    return "\n".join(out)
+
+
 def _table_row(cells, tag="td"):
     """One HTML table row with a ``tag`` cell per entry of ``cells``."""
     return "<tr>" + "".join(f"<{tag}>{cell}</{tag}>" for cell in cells) + "</tr>"
@@ -3053,6 +3126,7 @@ def main():
     for endpoint, build, by_account in (
         ("resource", parse_usage_to_table, False),
         ("queue", parse_queue_to_table, True),
+        ("mine", parse_mine_to_table, False),
         ("running", parse_running_to_table, True),
         ("queue_stats", parse_queue_stats_to_table, False),
         ("priority", parse_priority_to_table, True),

@@ -122,6 +122,17 @@ it does not establish resource fit or guarantee a position in the scheduler's pl
 
 ![Priority](../screenshots/priority.png)
 
+## My Jobs in All Accounts
+
+*Scope: you, every account · Built from `squeue`*
+
+Your own jobs, whichever account they are charged to. The account picker does not apply.
+The running part has the Running Jobs columns plus `ACCOUNT`, ordered by account and
+start time. The pending part has the Waiting Queue columns plus `ACCOUNT`, ordered by
+account and submission time. Each part ends with its totals of jobs and GPUs, overall
+and per account. Every task of a pending array row is counted, as in the Waiting Queue.
+"You" is the login running the app.
+
 ## Running Jobs
 
 *Scope: account · Built from `squeue`*

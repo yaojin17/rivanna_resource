@@ -40,6 +40,7 @@ prints the URL for you. See [Deployment](docs/deployment.md).
 | **Queue Overview** | How contended each GPU type is |
 | **Estimated Wait** | Modelled waits for a new job by you under the selected account |
 | **Priority** | Your own priority percentile among competing GPU tasks in each pool |
+| **My Jobs in All Accounts** | Your own running and pending jobs, whichever account they use |
 | **Running Jobs** | Your lab's running jobs and the GPUs they hold |
 | **Waiting Queue** | Your lab's pending jobs |
 
@@ -63,6 +64,8 @@ python available_resources.py    # only what is free
 
 ## What's new
 
+- **2026-12-01** My Jobs in All Accounts lists your own running and pending jobs with
+  their account, totalled per account.
 - **2026-10-21** Running Jobs tells 40 GB and 80 GB A100s apart (`a100-40`, `a100-80`).
 - **2026-10-19** Priority and wait estimates use the monitor owner's fair-share
   and submission QoS under the selected account, or its members' median for an

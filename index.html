@@ -120,6 +120,13 @@
 <br>
 
 <hr>
+<details class="section" id="sec-mine">
+    <summary> My Jobs in All Accounts</summary>
+    <pre class='terminal' id="mine"> </pre>
+</details>
+<br>
+
+<hr>
 <details class="section" id="sec-running">
     <summary> Running Jobs of <span class="acct-name">{{ accounts[0] }}</span></summary>
     <pre class='terminal' id="running"> </pre>
@@ -323,6 +330,7 @@
             ["resource info", "resource", "{{ url_for('resource')[1:] }}", false],
             ["queue stats", "queue_stats", "{{ url_for('queue_stats')[1:] }}", false],
             ["priority ranking", "priority", "{{ url_for('priority')[1:] }}", true],
+            ["my jobs", "mine", "{{ url_for('mine')[1:] }}", false],
             ["running jobs", "running", "{{ url_for('running')[1:] }}", true],
             ["queue info", "queue", "{{ url_for('queue')[1:] }}", true],
             ["the leaderboard", "leaderboard", "{{ url_for('leaderboard')[1:] }}", false],
