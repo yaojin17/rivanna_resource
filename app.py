@@ -2880,9 +2880,9 @@ def _gpu_cells(gpu, show_index):
 
     if gpu["name"]:
         prefix = f'{gpu["index"]}: ' if show_index else ""
-        cells = [f'<td>{prefix}{escape(gpu["name"])}</td>']
+        cells = [f'<td class="gpu-name">{prefix}{escape(gpu["name"])}</td>']
     else:
-        cells = ['<td><span class="queue-muted">(accounting)</span></td>']
+        cells = ['<td class="gpu-name"><span class="queue-muted">(accounting)</span></td>']
     if gpu["source"] == "nvidia-smi":
         cells[0] = cells[0].replace(
             "</td>", ' <span class="queue-muted">(instant)</span></td>'

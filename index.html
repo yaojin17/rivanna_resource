@@ -6,13 +6,15 @@
     <title>Rivanna Monitor</title>
 </head>
 <header>
-    <h1>Rivanna Monitor: {{ hostname }}</h1>
-    <button style="float: right; margin-left: 10px;" onclick="ToggleDarkFn()">Toggle Dark Mode</button>
-    <button style="float: right;" onclick="updateAll()" id="updateButton">Update All</button>
-    <button style="float: right; margin-right: 10px;" onclick="toggleAllSections()"
-        id="foldButton">Unfold All</button>
-    <div id="updateStatus" style="float: right; margin-right: 20px; color: #666;"></div>
-     
+    <div class="topbar">
+        <h1>Rivanna Monitor <span class="host">{{ hostname }}</span></h1>
+        <div class="controls">
+            <div id="updateStatus"></div>
+            <button onclick="toggleAllSections()" id="foldButton">Unfold All</button>
+            <button onclick="updateAll()" id="updateButton">Update All</button>
+            <button onclick="ToggleDarkFn()">Toggle Dark Mode</button>
+        </div>
+    </div>
     <script>
         // Dark is the default. localStorage carries a deliberate choice only, so
         // whoever never touched the toggle follows the default; the old
@@ -42,9 +44,8 @@
         </select>
         <span class="account-hint">allocations, wait estimate, priority and the lab's
             running and waiting jobs all follow this account</span>
+        <div id="clock"></div>
     </div>
-    <h3><div id="clock"></div></h3>
-    <hr>
 </header>
 
 <body>
@@ -378,16 +379,40 @@
 
 <!-- CSS -->
 <style>
+    /* One set of colours per theme; the rules below use these names. */
     body {
-        font-family: 'Helvetica', 'Arial', sans-serif;
-        max-width: 1200px;
+        --bg: #ffffff;
+        --fg: #1f2328;
+        --muted: #6b7078;
+        --line: #e4e6ea;
+        --line-strong: #c9cdd3;
+        --panel: #f6f7f9;
+        --zebra: #f6f7f9;
+        --accent: #2f6fb3;
+        --accent-fg: #ffffff;
+        --track: #e3e6ea;
+        --fill: #a9cbee;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica', 'Arial', sans-serif;
+        max-width: 1320px;
         margin: auto;
+        padding: 0 16px;
         zoom: 75%;
+        background-color: var(--bg);
+        color: var(--fg);
     }
 
     body.dark {
-        background-color: #222;
-        color: #e6e6e6;
+        --bg: #1f2124;
+        --fg: #e6e6e6;
+        --muted: #9a9fa6;
+        --line: #34373c;
+        --line-strong: #4a4e55;
+        --panel: #2a2c30;
+        --zebra: #26282c;
+        --accent: #4f8fd6;
+        --accent-fg: #ffffff;
+        --track: #3a3d42;
+        --fill: #3b6aa0;
     }
 
     /* The title, buttons, account picker and clock stay on screen while the
@@ -396,11 +421,89 @@
         position: sticky;
         top: 0;
         z-index: 10;
-        background-color: #fff;
+        background-color: var(--bg);
+        border-bottom: 1px solid var(--line);
+        padding: 14px 0 10px 0;
+        margin-bottom: 6px;
     }
 
-    body.dark header {
-        background-color: #222;
+    .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    header h1 {
+        margin: 0;
+        font-size: 1.7em;
+        font-weight: 600;
+    }
+
+    header h1 .host {
+        color: var(--muted);
+        font-weight: 400;
+        font-size: 0.7em;
+        margin-left: 6px;
+    }
+
+    .controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    #clock {
+        margin-left: auto;
+        color: var(--muted);
+        white-space: nowrap;
+    }
+
+    /* Sections are divided by a hairline and spacing rather than a heavy rule and blank lines. */
+    body > hr, footer hr {
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 0;
+    }
+
+    body > br {
+        display: none;
+    }
+
+    button {
+        font: inherit;
+        font-size: 0.9em;
+        padding: 6px 12px;
+        color: var(--fg);
+        background-color: var(--panel);
+        border: 1px solid var(--line-strong);
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        border-color: var(--accent);
+    }
+
+    button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    select, input {
+        font: inherit;
+        font-size: 0.95em;
+        color: var(--fg);
+        background-color: var(--bg);
+        border: 1px solid var(--line-strong);
+        border-radius: 4px;
+        padding: 3px 6px;
+    }
+
+    button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
     }
 
     body.dark a {
@@ -408,14 +511,13 @@
     }
 
     pre.terminal {
-        color: #222;
-        background-color: #fafafa;
+        color: var(--fg);
+        background-color: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 10px 14px;
+        line-height: 1.35;
         overflow-x: auto;
-    }
-
-    body.dark pre.terminal {
-        color: #e6e6e6;
-        background-color: #333;
     }
 
     /* The row belonging to the account running this app. */
@@ -437,15 +539,39 @@
         width: 100%;
     }
 
+    /* Sized to their content up to the page width, so short tables stay compact
+       and wide ones stop wrapping every cell onto three lines. */
+    .table_big {
+        overflow-x: auto;
+    }
+
     .table_big table {
         border-collapse: collapse;
-        width: 62%;
+        width: auto;
+        min-width: 62%;
         font-size: 18px;
     }
 
     th, td {
         text-align: left;
         padding: 8px;
+    }
+
+    th {
+        font-weight: 600;
+        color: var(--muted);
+        border-bottom: 1px solid var(--line-strong);
+    }
+
+    /* A node name breaks at its hyphen otherwise (udc-aw37- / 10), and a
+       "gpu:" label would sit on its own line above its bar. The user list
+       gives up the width this takes. */
+    #resource td:nth-child(n+2):not(:last-child) {
+        white-space: nowrap;
+    }
+
+    #resource td:last-child {
+        max-width: 340px;
     }
     
     /* The last column of every table (users, node lists, reasons) is cut with
@@ -457,60 +583,44 @@
         max-width: 400px;
     }
 
+    /* A row-wide summary (colspan) is a sentence, not a column: let it wrap
+       instead of cutting it off with an ellipsis. */
+    td[colspan] {
+        white-space: normal;
+        overflow: visible;
+        max-width: none;
+    }
+
     tr:nth-child(even) {
-        background-color: #f5f5f5;
-    }
-
-    body.dark tr:nth-child(even) {
-        background-color: #333;
-        color: #e6e6e6;
-    }
-
-    body.dark progress {
-        background-color: #444;
-        border-color: #555;
-    }
-
-    body.dark progress::-webkit-progress-bar {
-        background-color: #444;
-    }
-
-    body.dark progress::-webkit-progress-value {
-        background-color: #4a90e2;
-    }
-
-    body.dark progress::-moz-progress-bar {
-        background-color: #4a90e2;
-    }
-
-    body.dark .progress {
-        color: #e6e6e6 !important;
+        background-color: var(--zebra);
     }
 
     progress {
-        border-width: 1px;
+        -webkit-appearance: none;
+        appearance: none;
+        border: 0;
         outline: none;
-        border-radius: 3px; 
+        border-radius: 4px;
         width: 100px;
         height: 20px;
-        box-shadow: 1px 1px 4px rgba(128, 128, 128, 0.2);
         margin-left: 5px;
-        background-color: rgb(216, 216, 216);
+        background-color: var(--track);
+        vertical-align: middle;
     }
 
     progress::-webkit-progress-bar {
-        background-color: rgb(216, 216, 216);
-        border-radius: 3px;
+        background-color: var(--track);
+        border-radius: 4px;
     }
 
     progress::-webkit-progress-value {
-        background-color: rgb(155, 224, 207);
-        border-radius: 3px;
+        background-color: var(--fill);
+        border-radius: 4px;
     }
 
     progress::-moz-progress-bar {
-        background-color: rgb(155, 224, 207);
-        border-radius: 3px;
+        background-color: var(--fill);
+        border-radius: 4px;
     }
 
     progress.long {
@@ -529,39 +639,36 @@
         text-align:center;
         display:inline-block;
         position:relative;
+        color: var(--fg);
+        font-variant-numeric: tabular-nums;
     }
 
     pre {
         font-size: large;
-        background-color: #f5f5f5;
+        background-color: var(--panel);
     }
 
     footer {
         text-align: right;
+        color: var(--muted);
+        font-size: 0.9em;
+        margin-top: 40px;
     }
 
     #updateButton {
-        background-color: #4CAF50;
-        color: white;
-        border: none;
-        padding: 8px 16px;
-        border-radius: 4px;
-        cursor: pointer;
-        transition: background-color 0.3s;
+        color: var(--accent-fg);
+        background-color: var(--accent);
+        border-color: var(--accent);
     }
 
     #updateButton:hover {
-        background-color: #45a049;
-    }
-
-    #updateButton:disabled {
-        background-color: #cccccc;
-        cursor: not-allowed;
+        filter: brightness(1.08);
     }
 
     #updateStatus {
-        padding: 8px 0;
-        font-style: italic;
+        color: var(--muted);
+        font-size: 0.9em;
+        margin-right: 6px;
     }
 
     .state-badge {
@@ -652,12 +759,23 @@
         border-top: 2px solid #aaa;
     }
 
+    details.section {
+        padding: 2px 0 14px 0;
+    }
+
     details.section > summary {
         cursor: pointer;
-        font-size: 1.5em;
-        font-weight: bold;
-        margin-block-start: 0.83em;
-        margin-block-end: 0.83em;
+        font-size: 1.35em;
+        font-weight: 600;
+        padding: 14px 0 6px 0;
+    }
+
+    details.section > summary:hover {
+        color: var(--accent);
+    }
+
+    details.section > summary::marker {
+        color: var(--muted);
     }
 
     .mig-details {
@@ -680,7 +798,7 @@
         display: flex;
         gap: 8px;
         align-items: center;
-        margin: 6px 0 2px 0;
+        margin: 10px 0 0 0;
         font-size: 0.95em;
     }
 
@@ -694,7 +812,7 @@
     }
 
     .account-hint {
-        color: #888;
+        color: var(--muted);
         font-size: 0.85em;
     }
 
@@ -803,6 +921,14 @@
         white-space: nowrap;
     }
 
+    /* Except the card name: "RTX PRO 6000 Blackwell Server Edition (instant)"
+       alone pushed POWER and TEMP off the page. Rows are two lines tall anyway
+       (job ID over job name), so wrapping it costs no height. */
+    #my_jobs td.gpu-name {
+        white-space: normal;
+        min-width: 170px;
+    }
+
     /* The overlaid text is the point of these bars ("276/300W"), so the bar has
        to be wide enough to hold it. */
     #my_jobs progress {
@@ -814,9 +940,10 @@
     }
 
     .queue-note {
-        font-size: 0.85em;
-        color: #666;
-        margin: 4px 0 0 0;
+        font-size: 0.9em;
+        line-height: 1.45;
+        color: var(--muted);
+        margin: 6px 0 0 0;
     }
 
     body.dark .queue-note {
